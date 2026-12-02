@@ -9,7 +9,7 @@ S ?= s01
 ALERT ?= alerts/$(S).json
 REPEATS ?= 1
 
-.PHONY: help target-init up down reset scenario investigate eval-scenario eval load-report test
+.PHONY: help target-init up down reset scenario investigate eval-scenario eval baseline load-report test
 
 help: ## show this help
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  make %-13s %s\n", $$1, $$2}'
@@ -40,6 +40,9 @@ eval-scenario: ## evaluate the agents end to end: make eval-scenario S="s01 s02"
 
 eval: ## all scenarios x 3 repeats, results into docs/results.md: make eval [EVAL_REPEATS=3]
 	$(UV) python eval/run_all.py --repeats $(or $(EVAL_REPEATS),3)
+
+baseline: ## single-agent baseline, for comparison only (not graded): 12 scenarios x 1 -> docs/results.md
+	$(UV) python eval/baseline_single_agent.py
 
 load-report: ## per-agent share of calls of one run: make load-report RUN=logs/run_xxx.jsonl
 	$(UV) python eval/load_report.py $(RUN)

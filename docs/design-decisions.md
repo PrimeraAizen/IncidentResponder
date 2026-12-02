@@ -237,6 +237,14 @@ Following the rule "choose the simplest reasonable option and note it":
 
 64. **The documentation's examples come from the final system.** The JSON in `docs/messages.md` is read from the state store of the final evaluation; the README trace and the walkthrough in `docs/architecture.md` are one real s01 run of the final code. Examples from earlier phases were replaced, so nothing in the docs shows behavior the system no longer has.
 
+65. **The single-agent baseline changes only the architecture** (`eval/baseline_single_agent.py`, SPEC 10.4).
+    - Same model, tools, harness, scoring and provider-failure rule as the 7-agent evaluation.
+    - Same knowledge: its prompt is built in code from sections of the Log, Metrics, Change and Diagnostician prompts, word for word (a test checks this). So the comparison is not "a tuned team vs. an untuned agent".
+    - Same budget, roughly: 16 tool calls and 8 LLM calls, about what the 7 agents use together (15 LLM + 14 tool calls on a typical run).
+    - Its time window comes from the deterministic planner (from 5 min before the alert), the Orchestrator's fallback.
+    - It has all 13 analysis tools, which breaks the ≤ 5-tools rule on purpose: one agent doing everything is what is compared. It is not in the agent registry and not part of the graded system.
+    - It lacks what only the architecture provides: separate roles with small toolsets, parallel specialists, and an independent Verifier. It is told to check its own suspect against the time before the incident.
+
 ## 10. Known limitations
 
 - **The Verifier rejects too often.** In the final evaluation it rejected 6 correct hypotheses and caught no wrong first diagnosis (details in `docs/results.md`).

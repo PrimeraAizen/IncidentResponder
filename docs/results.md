@@ -72,6 +72,32 @@ So, with the tuned Diagnostician, the Verifier caught no wrong first diagnosis i
 
 Not scored: 3 runs in which an agent's LLM call failed after all retries because Gemini was overloaded (503 "high demand", timeouts). They were run again, as design decision 61 requires, and are kept locally in `eval/results/20261017T131212Z/excluded/`.
 
+## Baseline: one agent with all tools
+
+This baseline is for comparison only (SPEC 10.4) and is not part of the graded system. `eval/baseline_single_agent.py` (`make baseline`) gives **one** agent all 13 analysis tools and runs it through the same harness and scoring.
+- **The same as in the 7-agent evaluation:**
+  - the model, the tools and the scenarios;
+  - the cooldown, the scoring and the provider-failure rule;
+  - the domain knowledge: the sections of the Log, Metrics, Change and Diagnostician prompts, word for word.
+- **Budget:** 16 tool calls and 8 LLM calls, about what the 7 agents use together in a typical run.
+- **What differs is only the architecture:** no role separation, no parallel specialists, and no independent Verifier. The single agent is told to check its suspect against the baseline itself.
+
+<!-- baseline:start -->
+Run on 2026-11-02 with `gemini-3.1-flash-lite`, compared with the 7-agent evaluation on the same 1 scenario run(s).
+
+| | 7 agents | 1 agent |
+|---|---|---|
+| runs correct | **1/1** | **1/1** |
+| suspect commit named (deploy scenarios) | 0/0 | 0/0 |
+| mean investigation time | 12 s | 44 s |
+| mean tokens per run | 40,027 | 86,557 |
+| mean LLM + tool calls per run | 28.0 | 21.0 |
+
+| scenario | expected | 7 agents correct | 1 agent correct | 1 agent reported | time s (7 / 1) | tokens (7 / 1) |
+|---|---|---|---|---|---|---|
+| s01_payment_latency | payment / latency | 1/1 | 1/1 | payment/latency | 12 / 44 | 40,027 / 86,557 |
+<!-- baseline:end -->
+
 ## Tuning history
 
 ### Pass 1 (17 Oct 2026, `gemini-3.1-flash-lite`, 1 run per scenario): 9/12 correct
@@ -152,3 +178,15 @@ What the first attempt revealed, and was fixed:
 - **s06, second attempt:** the fault worked so well that the new order container never became *healthy*: `/healthz` pings Postgres through the exhausted pool. The deploy step waited for health and aborted. Deploys now wait only until the container runs, as a real pipeline without health gating would. The reset still waits for health.
 
 s05 and s06 were re-run after these fixes. The other six passed on the first attempt.
+
+## Fresh-clone test
+
+On 2 Nov 2026, commit `9dcded4` was cloned into a new folder and set up with the README's steps. `cp .env.example .env` (LLM section filled in), `make target-init`, `make up` and `make test` (110 pytest tests, `go test`) all passed.
+
+The `make eval` code path then ran once (`eval/run_all.py --repeats 1 --only s01`):
+- the scenario's symptom check passed (gateway p95 2.95 s);
+- the agents reported payment / latency, confirmed by the Verifier, in 51 s (15 LLM and 13 tool calls);
+- the results table and the sample files were written, and the final reset returned the system to healthy.
+
+This was the same Mac, so Docker base images and the uv cache were already present. The full evaluation was not repeated in the clone.
+

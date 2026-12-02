@@ -218,6 +218,8 @@ make load-report RUN=logs/run_<id>.jsonl
 
 If an agent's LLM call fails after all retries because of the *provider*, the run is not saved and the evaluation stops. Provider failures are: quota used up, unreachable, overloaded (503), no answer in time. Such a run would measure the provider, not the agents (design decision 61). Resume later with `--resume`.
 
+**Single-agent baseline (comparison only).** `make baseline` runs one agent with all 13 tools over the 12 scenarios, with the same knowledge, harness and scoring. It writes a "7 agents vs. 1 agent" table into [docs/results.md](docs/results.md). It is not part of the graded system: it breaks the ≤ 5-tools rule on purpose (design decision 65).
+
 ## Where each requirement is proven
 
 | Requirement | Evidence |
@@ -249,6 +251,7 @@ make investigate   run the agents on an alert: make investigate ALERT=alerts/s01
 make test          unit tests (pytest: agents + harness; go test)
 make eval-scenario evaluate some scenarios: make eval-scenario S="s01 s02" REPEATS=1
 make eval          all scenarios x 3 repeats, results into docs/results.md
+make baseline      single-agent baseline for comparison (not graded), into docs/results.md
 make load-report   per-agent share of calls of one run: make load-report RUN=logs/run_xxx.jsonl
 ```
 
@@ -264,7 +267,7 @@ scenarios/       sNN_*.yaml: fault + alert + expected root cause + symptom check
 agents/          Python package `responder` (uv project)
   responder/     schemas, llm, runtime, calllog, state_store, graph, cli, agents/ (+ prompts/), tools/
   tests/         pytest
-eval/            run_scenario.py, run_all.py, scoring.py, load_report.py; results/ (gitignored)
+eval/            run_scenario.py, run_all.py, scoring.py, load_report.py, baseline_single_agent.py; results/ (gitignored)
 tests/           harness and eval tests (scenario files, patches apply, scoring, summaries)
 scripts/         target-repo init, readiness wait, Toxiproxy baseline, patch and dashboard generators
 docs/            architecture, agents, messages, scenarios, results, design decisions

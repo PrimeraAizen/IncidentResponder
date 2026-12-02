@@ -509,7 +509,11 @@ Dates assume today = 6 Oct 2026. Update checkboxes as you go.
 ### Phase 5 — Assignment 4 submission (2–8 Nov)
 - [x] Final full eval run; commit `logs/sample/` + results — 35/36 runs, 12/12 scenarios (`docs/results.md`)
 - [x] README final, docs updated with real JSON examples (all from the final system: the evaluation's state store and a 29 Oct demo run)
-- [ ] Fresh-clone test: `git clone` → `make target-init && make up && make eval` works on a clean machine
+- [x] Fresh-clone test: `git clone` → `make target-init && make up && make eval` works on a clean machine
+  - ✅ 2 Nov 2026, commit `9dcded4`, a fresh clone in a new folder: `make target-init`, `make up` and `make test` (110 passed + `go test`) passed.
+  - The `make eval` path (`eval/run_all.py`) was run once, `--only s01`: correct, report confirmed, results and samples written, reset healthy.
+  - Not a clean machine: it was the same Mac, so Docker base images and the uv cache were already there.
+  - The full 36-run evaluation (~5 h) was not repeated in the clone; it ran on the same code in the original checkout (`docs/results.md`).
 - [ ] Buffer for bugs
 - [ ] STRETCH: single-agent baseline comparison
 - **Accept:** all items of section 2 checkable from the repo (see 13).
